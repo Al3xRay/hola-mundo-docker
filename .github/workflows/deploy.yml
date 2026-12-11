@@ -1,4 +1,4 @@
-name: Build, Push to Docker Hub and Deploy to Render
+﻿name: Build, Push to Docker Hub and Deploy to Render
 
 on:
   push:
@@ -15,7 +15,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up variables
         run: |
@@ -48,9 +48,10 @@ jobs:
     steps:
       - name: Trigger Render deploy
         run: |
+          SHA_SHORT=$(echo "${{ github.sha }}" | cut -c1-7)
           curl --fail-with-body -X POST \
             "https://api.render.com/v1/services/${{ secrets.RENDER_SERVICE_ID }}/deploys" \
             -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" \
             -H "Accept: application/json" \
             -H "Content-Type: application/json" \
-            -d '{}'
+            -d "{\"imageUrl\": \"docker.io/${{ secrets.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }}:${SHA_SHORT}\"}"
